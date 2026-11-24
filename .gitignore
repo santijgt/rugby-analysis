@@ -1,3 +1,11 @@
+# tracking-camera specific ignores
+*.mp4
+*.avi
+*.pt
+*.onnx
+runs/
+data/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
