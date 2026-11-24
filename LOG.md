@@ -22,3 +22,25 @@
   - Keep `.vscode/settings.json` in the repo as proof AI completions are off
 - **Next:** show live webcam video in a window (`cv2.imshow` + `cv2.waitKey` loop)
 - **Commits:** 0195e1a, 73d62de, ff278a8, 931268b, d5ce004, 7898237
+
+### 2026-11-24 — Phase 1: Experimenting
+- **Time:** 2h
+- **Did:**
+  - Wrote `experimenting/live_video_01.py`: gives a video feed from the webcam
+  - Enabled automatic trimming of white spaces for this project (`.vscode/settings.json`)
+  - Wrote `experimenting/live_video_02.py`: lets me draw figures on the camera feed
+  - Wrote `experimenting/live_video_03.py`: gives a constant FPS counter on the camera feed of around 20-40 FPS
+- **Problems:**
+  - Had problems making the exit command using `cv2.waitKey` as i didn't know what to do with its returns
+  - Couldn't get the shapes on the coordinates i wanted
+  - Had problems using `sys.exit()` and `perf_counter()` because i missed the parenthesis
+  - The FPS variable gave me trouble to actually make it appear on screen because `putText()` needed a String, not a tuple
+- **Decisions:**
+  - Made the exit key for the program 'q'
+  - Decided the spot where the shapes would be located
+  - Numbered the files on `experimenting/` to give them an order
+- **Next:**
+  - Smooth out the FPS counter
+  - Convert frames from BGR to HSV
+  - Detecting colors and finding where it is in the image
+- **Commits:** f74a966, cf6e666, 2f2f70a, efadad2
