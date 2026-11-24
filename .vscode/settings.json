@@ -1,0 +1,8 @@
+{
+    // Turn off AI code completions in this project (I write the code myself)
+    "github.copilot.enable": {
+        "*": false
+    },
+    "github.copilot.nextEditSuggestions.enabled": false,
+    "editor.inlineSuggest.enabled": false
+}
