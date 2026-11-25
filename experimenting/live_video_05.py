@@ -14,8 +14,8 @@ exit_val = ord("q")
 cam = cv2.VideoCapture(0)
 frame_time = 1/30
 SMOOTHING = 0.05
-BLUR = 11
-BLUR_SIZE = 1
+BLUR = 7
+BLUR_SIZE = 0
 UPPER = np.array([130, 255, 255])
 LOWER = np.array([110, 110, 110])
 
