@@ -44,3 +44,28 @@
   - Convert frames from BGR to HSV
   - Detecting colors and finding where it is in the image
 - **Commits:** f74a966, cf6e666, 2f2f70a, efadad2
+
+### 2026-11-25 — Phase 1: Experimenting
+- **Time:** 5h
+- **Did:**
+  - Made the FPS counter on `experimenting/live_video_03.py` appear smoother with no big frame spikes
+  - Wrote `experimenting/live_video_04.py` which converts the frames to HSV and reads the H/S/V from the center pixel
+  - Wrote `experimenting/live_video_05.py` which added the colour mask with `cv2.inRange` while giving it a Gaussian blur to detect a color based on the parameters I specified (Blue in this case)
+  - Wrote `experimenting/live_video_06.py` which gives a contour to the color it's detecting and tracks it across the frame, also showing how close or far it is from the center point
+- **Problems:**
+  - Frames gave a huge spike sometimes, so I instead averaged the frame times and displayed it as FPS
+  - At first wrote the coordinates parameters as [x, y], so I swapped the order to [y, x] because arrays go rows first
+  - Instead of showing the mask I showed the hsv so it looked like a thermal camera. Had to change from hsv to mask in the parameters
+  - Wrote `key(...)` instead of `key = ...`
+- **Decisions:**
+  - Gave a smoothing of 0.05 as after trying different numbers saw that 0.05 was the best as it's steady enough and can react in 1-2 seconds
+  - Set blue as the target color using its HSV values: [110, 110, 110] - [130, 255, 255]
+  - Gave a minimum area of 500 when measuring the blob areas as noise stays below it but the blob is much bigger
+  - Kept the red square and dot for future aim point and deadzones, but removed the HSV readout
+  - Decided that the API i'm using for the project will be the Telegram Bot API
+- **Next:**
+  - Clean the mask with morphology
+  - Show the dx/dy offset
+  - Start investigating about YOLOE
+- **Commits:** 5e6cee4, 01e5367, 5cc4670, 53698d9, 51ff1d1, e32199d
+- **Result:** Phase 1 deliverable is working, but not closed yet as I'll continue with extras before phase 2
