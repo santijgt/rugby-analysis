@@ -20,6 +20,7 @@ BLUR_SIGMA = 0
 UPPER = np.array([130, 255, 255])
 LOWER = np.array([110, 110, 110])
 MIN_AREA = 500
+KERNEL = np.ones((9, 9), np.uint8)
 
 while run:
     t1 = perf_counter()
@@ -39,6 +40,9 @@ while run:
         cv2.putText(frame, f"FPS Counter: {1/frame_time:.0f}", (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (0,0,255), 2)
 
         mask = cv2.inRange(hsv, LOWER, UPPER)
+
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, KERNEL)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, KERNEL)
 
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         if contours:
