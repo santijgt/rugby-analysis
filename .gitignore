@@ -3,6 +3,7 @@
 *.avi
 *.pt
 *.onnx
+*.mov
 runs/
 data/
 
