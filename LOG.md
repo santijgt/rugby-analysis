@@ -69,3 +69,24 @@
   - Start investigating about YOLOE
 - **Commits:** 5e6cee4, 01e5367, 5cc4670, 53698d9, 51ff1d1, e32199d
 - **Result:** Phase 1 deliverable is working, but not closed yet as I'll continue with extras before phase 2
+
+### 2026-11-30 — Phase 1: Experimenting
+- **Time:** 3h
+- **Did:**
+  - Wrote `experimenting/live_video_07.py` in which I added a dx/dy offset between the target's center and the camera's center.
+  - Recorded test clips with my phone and downloaded some stock videos to start pivoting towards a video analysis rather than a camera's live feed tracking
+  - Wrote `experimenting/live_video_08.py` which reads and processes video files instead of the webcam's feed, checks a good reading of the file, and resizes every frame of the video to a fixed width of 960
+  - Re-measured the blus HSV so it could match with the one on the `blue.mov` file
+- **Problems:**
+  - Didn't realize the correct morphology of the new methods, and applied them to `frame` instead of `mask` after `findContours`so it was never actually used. Fixed by giving it to `mask` right after `inRange`
+  - While resizing I was resizing the `VideoCapture` instead of `frame` and would then overwrite `video` with an image. This also gave me problems with the crosshairs since it's position was calculated on the older frame rather than the new one. Fixed it by resizing every frame inside the loop
+  - The blue wasn't being detected in the phone video as it displays colours differently, so I had to reuse `experimenting/live_video_04`'s HSV range meter to match it to the phone video.
+- **Decisions:**
+  - Made it so that the dx/dy offset is interpreted as: Down/right = negative and up/left = positive
+  - Made the kernel's size 9x9 and opted for closing then opening to clean the `mask`'s noise
+  - Made the resizing size 960 as it proved to be the most middle ground between too large and too small in testing
+  - Decided to take the direction of the project into something that will be more specialised in rugby and hopefully grow it more sports in the future. The idea is to make a web app that analyses recorded rugby matches and outputs a broad analysis of the game delivered in a PDF file
+- **Next:**
+  - Find real rugby footage
+  - Install YOLO and measure processing times
+- **Commits:** df99753, a2477f9, 7ed2f78, 41932a8
