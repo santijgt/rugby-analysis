@@ -90,3 +90,27 @@
   - Find real rugby footage
   - Install YOLO and measure processing times
 - **Commits:** df99753, a2477f9, 7ed2f78, 41932a8
+
+### 2026-12-01 — Phase 1: Experimenting
+- **Time:** 3h
+- **Did:**
+  - Installed PyTorch(CPU Build) and Ultralytics in the venv and added them as requirements in `requirements.txt` with the full `pip freeze`
+  - Added the `--extra-index-url` so the `+cpu` PyTorch version can be found when initializing the repo in another machine
+  - Wrote `yolo_01.py` and used YOLO26 nano as the model for detection on video files, with the boxes drawn by `plot()` and the detection time measured in ms
+  - Measured 38-41 ms per frame on the laptop's cpu which matched Ultralytics own timing, so a full 80 minute match would take about 80 minutes to process.
+  - Installed Docker Desktop and configured it accordingly. Tested it by running hello-world
+  - Built and ran my own image in `experimenting/docker_hello/` which executed a simple python file
+- **Problems:**
+  - When updating `requirements.txt`, had problems updating as having the file open in VS would overwrite the new changes with the old ones, so I had to close the app and try again
+  - The YOLO frame timing showed 0 as I didn't realize `:.0f` was rounded to zero decimals, so fixed it by multiplying the result by 1000 before printing it
+  - Accidentally deleted a variable I needed (`x_axis`) and committed the change, so I had to restore it and commit the fix
+  - Had problems using `docker run` as I didn't know the Docker Desktop app had to be open and running the Docker engine to use it
+- **Decisions:**
+  - Using PyTorch from the CPU index
+  - Using YOLO's nano model
+  - Decided for Docker as the deployable as it seemed the most suitable for my project on GitHub
+- **Next:**
+  - Choose the web stack
+  - In Docker: `RUN pip install`, ports, then the real Dockerfile
+  - YOLO experimenting: `imgsz`, analysing fewer frames per second
+- **Commits:** c768d36, 5fc8ff2, a2ee844, ba0d1d0
