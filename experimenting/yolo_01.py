@@ -22,6 +22,7 @@ while run:
     ret, frame = video.read()
 
     if ret:
+        x_axis = frame.shape[1]
         frame = cv2.resize(frame, dsize=None, fx=TARGET_SIZE/x_axis, fy=TARGET_SIZE/x_axis, interpolation=cv2.INTER_AREA)
 
         yolo_start = perf_counter()
