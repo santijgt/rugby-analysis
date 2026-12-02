@@ -1,0 +1,41 @@
+/* Reusable button. Two looks: primary (gold) and secondary (outlined). */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem; /* big enough to tap on a phone */
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.primary {
+  background: var(--color-gold);
+  color: var(--color-turf);
+}
+
+.primary:hover {
+  background: var(--color-gold-hover);
+}
+
+.secondary {
+  background: transparent;
+  color: var(--color-chalk);
+  border-color: var(--color-line);
+}
+
+.secondary:hover {
+  border-color: var(--color-chalk-muted);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
