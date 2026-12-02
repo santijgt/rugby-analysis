@@ -114,3 +114,32 @@
   - In Docker: `RUN pip install`, ports, then the real Dockerfile
   - YOLO experimenting: `imgsz`, analysing fewer frames per second
 - **Commits:** c768d36, 5fc8ff2, a2ee844, ba0d1d0
+
+### 2026-12-02 — Phase 2: Production start, frontend skeleton
+- **Time:** 5h
+- **Did:**
+  - Moved `LOG.md` to `docs/` to keep the files more organised
+  - Created the frontend of the app with Vite CLI (React + TypeScript, ESLint) and learnt the fundamentals of it. `package.json` and its scripts, `node_modules` vs `package-lock.json`, how the app start flow works (`index.html` -> `main.tsx` -> `App.tsx`), the different components and the states
+  - Added Prettier, adding the scripts `format` and `format:check` which review my code's format automatically to keep it standardized across the whole project, and format-on-save in VS Code
+  - Configured the `@/` alias using TypeScript `paths` and Vite `resolve.alias`
+  - Installed React Router v8 and set up 3 routes (`/`, `/upload` and `/about`) with placeholder pages
+  - Assigned the global theme for the frontend (colours, fonts, spacing) and bundled fonts
+  - Added the header navigation, reusable buttons, pitch markings to decorate and the Home screen
+- **Problems:**
+  - `npm run dev` was failing as I was trying to execute it from the root of the project, but had to execute it through `frontend`
+  - Prettier wasn't executing the scripts right because I forgot to add the `.` after the script, to specify the files in which it had to be used
+  - `vite.config.ts` was giving an error as `resolve` was being given a list instead of an `alias` object. Fixed it by nesting it correctly
+  - `build` would fail as I had demo leftovers(`useState` and unused imports), so I had to delete them for it to work
+  - Had problems with `index.css` because I deleted the file but didn't update the import so had to import the theme instead
+  - The theme wasn't applying as `global.css` was importing itself instead of `tokens.css` so I had to fix the imports for it to work
+- **Decisions:**
+  - Using ESLint over Oxlint with no Vite DevTools as it's the standard with React hook rules
+  - Make the Prettier style matching to Vite's format with no semicolons and single quotes
+  - Write the routes in lowercase as it's the conventional for web addresses
+  - Ask the AI to make the frontend's presentation, while I make the logic and tooling so I can focus on the app's functionality rather than the styling
+  - Decide on the general design's colour, accents, font, etc
+  - Kept the AI Log local until it's done using `.gitignore` as to not mess with the Repo
+- **Next:**
+  - UploadMatch and About screens
+  - FastAPI skeleton (`backend/`) with a `/health` endpoint
+- **Commits:** dcf5a01, 317b255, 46abe8e, 4af5d19, e4161bf, 118e890, f787f1a, 664b2e7, 85d9e43, df352fb, 502e88b, 6e1f633, 6ccf10d
