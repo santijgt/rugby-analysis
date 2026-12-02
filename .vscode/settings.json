@@ -5,5 +5,10 @@
     },
     "github.copilot.nextEditSuggestions.enabled": false,
     "editor.inlineSuggest.enabled": false,
-    "files.trimTrailingWhitespace": true
+    "files.trimTrailingWhitespace": true,
+
+    "[typescriptreact][typescript][css][json]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true
+    }
 }
