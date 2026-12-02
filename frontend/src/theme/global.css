@@ -5,7 +5,7 @@
 
 @import '@fontsource-variable/big-shoulders-display';
 @import '@fontsource-variable/public-sans';
-@import '@/theme/global.css';
+@import './tokens.css';
 
 /* Make sizes include padding and borders; remove browser default margins */
 *,
