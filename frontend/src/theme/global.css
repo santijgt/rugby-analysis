@@ -1,0 +1,101 @@
+/*
+ * Global styles: the base look of every page.
+ * Imported once, in main.tsx.
+ */
+
+@import '@fontsource-variable/big-shoulders-display';
+@import '@fontsource-variable/public-sans';
+@import '@/theme/global.css';
+
+/* Make sizes include padding and borders; remove browser default margins */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--color-turf);
+  color: var(--color-chalk);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  letter-spacing: 0.01em;
+}
+
+h1 {
+  font-size: var(--text-5xl);
+}
+
+h2 {
+  font-size: var(--text-3xl);
+}
+
+h3 {
+  font-size: var(--text-2xl);
+}
+
+p {
+  max-width: var(--width-content);
+}
+
+a {
+  color: var(--color-gold);
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+/* Visible focus for keyboard users, on every interactive element */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-turf);
+}
+
+/* Smaller headings on narrow screens */
+@media (max-width: 640px) {
+  h1 {
+    font-size: var(--text-4xl);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+}
+
+/* Respect users who ask their system for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
