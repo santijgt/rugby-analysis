@@ -20,4 +20,4 @@ python -m pip install -r requirements.txt
 ```
 
 ## Progress log
-Go to [LOG.md](LOG.md)
+Go to [LOG.md](docs/LOG.md)
