@@ -1,0 +1,91 @@
+/* Home screen: pitch-markings hero and the three steps. */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: var(--border);
+}
+
+.heroContent {
+  position: relative; /* sits above the pitch lines */
+  max-width: var(--width-page);
+  margin: 0 auto;
+  padding: var(--space-24) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.title {
+  max-width: 12ch; /* breaks the headline into short, poster-like lines */
+  font-size: clamp(var(--text-4xl), 8vw, 6rem);
+  line-height: 0.95;
+}
+
+.lead {
+  max-width: 46ch;
+  font-size: var(--text-lg);
+  color: var(--color-chalk-muted);
+}
+
+.steps {
+  max-width: var(--width-page);
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-6);
+}
+
+.stepsTitle {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-8);
+}
+
+.stepList {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.step {
+  padding: 0 var(--space-6);
+  border-left: 1px dashed var(--color-line); /* like the dashed pitch lines */
+}
+
+.step:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.stepNumber {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-4xl);
+  line-height: 1;
+  color: var(--color-gold);
+  margin-bottom: var(--space-2);
+}
+
+.stepText {
+  margin-top: var(--space-2);
+  color: var(--color-chalk-muted);
+}
+
+/* Phones: steps stacked instead of side by side */
+@media (max-width: 720px) {
+  .heroContent {
+    padding: var(--space-16) var(--space-6);
+  }
+
+  .stepList {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+
+  .step,
+  .step:first-child {
+    padding: 0 0 0 var(--space-4);
+    border-left: 1px dashed var(--color-line);
+  }
+}
