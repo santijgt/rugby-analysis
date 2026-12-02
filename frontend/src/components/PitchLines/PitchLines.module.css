@@ -1,0 +1,30 @@
+/* Chalk markings drawn behind the hero. Faint, so text stays readable. */
+
+.pitch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+  /* fade the lines on the left, where the text sits, so they never compete with it */
+  mask-image: linear-gradient(
+    to right,
+    rgb(0 0 0 / 0.3) 0%,
+    rgb(0 0 0 / 0.3) 45%,
+    black 75%
+  );
+}
+
+.pitch rect,
+.pitch line {
+  fill: none;
+  stroke: var(--color-chalk);
+  stroke-width: 1.5;
+  opacity: 0.22;
+  vector-effect: non-scaling-stroke;
+}
+
+.dashed {
+  stroke-dasharray: 8 10;
+}
