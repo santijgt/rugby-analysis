@@ -1,0 +1,172 @@
+/* Upload screen: video drop area, camera type choice, start button. */
+
+.page {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-6);
+}
+
+.intro {
+  margin-bottom: var(--space-12);
+}
+
+.title {
+  font-size: var(--text-5xl);
+  margin-bottom: var(--space-4);
+}
+
+.lead {
+  font-size: var(--text-lg);
+  color: var(--color-chalk-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* A fieldset has browser borders and padding by default; reset them */
+.step {
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+
+.stepTitle {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  margin-bottom: var(--space-4);
+  padding: 0;
+}
+
+/* --- Video drop area --- */
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 14rem;
+  padding: var(--space-8);
+  text-align: center;
+  background: var(--color-turf-raised);
+  border: 2px dashed var(--color-line); /* dashed, like the pitch markings */
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+
+.dropZone:hover {
+  border-color: var(--color-chalk-muted);
+}
+
+/* Keyboard users focus the hidden input; show the outline on the whole box */
+.dropZone:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Hidden visually, but still reachable by keyboard and screen readers */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.dropTitle {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.dropHint {
+  font-size: var(--text-sm);
+  color: var(--color-chalk-muted);
+}
+
+/* --- Camera type choice --- */
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-6);
+  background: var(--color-turf-raised);
+  border: 2px solid var(--color-line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+
+.option:hover {
+  border-color: var(--color-chalk-muted);
+}
+
+/* The real radio button is hidden; the whole card shows the selection */
+.radio {
+  position: absolute;
+  opacity: 0;
+}
+
+.option:has(.radio:checked) {
+  border-color: var(--color-gold);
+}
+
+.option:has(.radio:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.optionTitle {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+}
+
+.option:has(.radio:checked) .optionTitle {
+  color: var(--color-gold);
+}
+
+.optionText {
+  font-size: var(--text-sm);
+  color: var(--color-chalk-muted);
+}
+
+/* --- Start button --- */
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.note {
+  font-size: var(--text-sm);
+  color: var(--color-chalk-muted);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: var(--space-12) var(--space-6);
+  }
+
+  .title {
+    font-size: var(--text-4xl);
+  }
+
+  .options {
+    grid-template-columns: 1fr;
+  }
+}
