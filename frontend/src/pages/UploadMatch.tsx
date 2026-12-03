@@ -20,6 +20,7 @@ function UploadMatch() {
   const [camType, setCamType] = useState('')
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [fileDrag, setFileDrag] = useState(false)
+  const somethingMissing = videoFile == null || !camType
 
   return (
     <div className={styles.page}>
@@ -31,8 +32,11 @@ function UploadMatch() {
         </p>
       </header>
 
-      {/* TODO (Santiago): onSubmit handler that sends the video to the backend */}
-      <form className={styles.form}>
+      {/* TODO (Santiago): Send the video to the backend */}
+      <form
+        className={styles.form}
+        onSubmit={(event) => event.preventDefault()}
+      >
         <section className={styles.step} aria-labelledby="file-title">
           <h2 id="file-title" className={styles.stepTitle}>
             Match video
@@ -96,8 +100,9 @@ function UploadMatch() {
         </fieldset>
 
         <div className={styles.actions}>
-          {/* TODO (Santiago): disable until a file and a camera type are chosen */}
-          <Button type="submit">Start analysis</Button>
+          <Button type="submit" disabled={somethingMissing}>
+            Start analysis
+          </Button>
           <p className={styles.note}>
             A full match takes about as long to analyse as it lasts. You can
             leave the page open while it runs.
