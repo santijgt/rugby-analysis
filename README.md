@@ -1,8 +1,9 @@
-# Tracking-Camera software
-Software designed for videocameras to track and find objects you ask for
+# Rugby match analysis
+An automated rugby analytics platform that processes match footage to deliver comprehensive summaries and performance metrics.
 
 ## Status
 Phase 1: Learning
+Pase 2: Production
 
 ## Requirements
 - WebCam
