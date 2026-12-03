@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Button from '@/components/Button/Button'
 import styles from './UploadMatch.module.css'
 
@@ -16,7 +17,9 @@ const CAMERA_TYPES = [
 ]
 
 function UploadMatch() {
-  // TODO (Santiago): state for the chosen file and the chosen camera type.
+  const [camType, setCamType] = useState('')
+  const [videoFile, setVideoFile] = useState<File | null>(null)
+  const [fileDrag, setFileDrag] = useState(false)
 
   return (
     <div className={styles.page}>
@@ -35,21 +38,40 @@ function UploadMatch() {
             Match video
           </h2>
 
-          {/* The whole box is a <label>, so clicking anywhere opens the file picker.
-              TODO (Santiago): onDragOver / onDrop handlers for drag and drop,
-              and onChange on the input to store the chosen file. */}
-          <label className={styles.dropZone}>
+          <label
+            className={
+              fileDrag
+                ? `${styles.dropZone} ${styles.dragging}`
+                : styles.dropZone
+            }
+            onDragOver={(event) => {
+              setFileDrag(true)
+              event.preventDefault()
+            }}
+            onDrop={(event) => {
+              setFileDrag(false)
+              event.preventDefault()
+              setVideoFile(event.dataTransfer.files?.[0] ?? null)
+            }}
+            onDragLeave={() => setFileDrag(false)}
+          >
             <input
               className={styles.fileInput}
               type="file"
               name="video"
               accept="video/mp4,video/quicktime"
+
+              onChange={(event) =>
+                setVideoFile(event.target.files?.[0] ?? null)
+              }
             />
             <span className={styles.dropTitle}>
               Drop the video here, or click to choose a file
             </span>
             <span className={styles.dropHint}>MP4 or MOV, from one camera</span>
-            {/* TODO (Santiago): show the chosen file's name here once there is one */}
+            {videoFile && (
+              <span className={styles.fileName}>{videoFile.name}</span>
+            )}
           </label>
         </section>
 
@@ -58,13 +80,13 @@ function UploadMatch() {
           <div className={styles.options}>
             {CAMERA_TYPES.map((camera) => (
               <label key={camera.value} className={styles.option}>
-                {/* TODO (Santiago): make this controlled with your state
-                    (checked + onChange) */}
                 <input
                   className={styles.radio}
                   type="radio"
                   name="cameraType"
                   value={camera.value}
+                  checked={camera.value === camType}
+                  onChange={() => setCamType(camera.value)}
                 />
                 <span className={styles.optionTitle}>{camera.title}</span>
                 <span className={styles.optionText}>{camera.text}</span>

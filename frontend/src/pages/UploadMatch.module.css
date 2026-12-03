@@ -64,6 +64,12 @@
   border-color: var(--color-chalk-muted);
 }
 
+/* The texts inside ignore the pointer, so dragging over them doesn't count
+   as leaving the box (otherwise the highlight flickers) */
+.dropZone > span {
+  pointer-events: none;
+}
+
 /* Keyboard users focus the hidden input; show the outline on the whole box */
 .dropZone:focus-within {
   outline: var(--focus-ring);
@@ -86,6 +92,23 @@
 .dropHint {
   font-size: var(--text-sm);
   color: var(--color-chalk-muted);
+}
+
+/* Name of the chosen file, shown once there is one */
+.fileName {
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-turf);
+  color: var(--color-gold);
+  font-weight: 600;
+  word-break: break-all; /* long file names wrap instead of overflowing */
+}
+
+/* While a file is being dragged over the box */
+.dragging {
+  border-color: var(--color-gold);
+  border-style: solid;
 }
 
 /* --- Camera type choice --- */
