@@ -143,3 +143,31 @@
   - UploadMatch and About screens
   - FastAPI skeleton (`backend/`) with a `/health` endpoint
 - **Commits:** dcf5a01, 317b255, 46abe8e, 4af5d19, e4161bf, 118e890, f787f1a, 664b2e7, 85d9e43, df352fb, 502e88b, 6e1f633, 6ccf10d
+
+### 2026-12-03 — Phase 2: Frontend screens and backend skeleton
+- **Time:** 4h
+- **Did:**
+  - Finished the UploadMatch and About screens of the `frontend/` with the AI's design and my logic
+  - Added my first React state in `frontend/UploadMatch.tsx` including a controlled camera-type choice, the chosen file showing its full name, drag & drop with highlights, the start button not being able to be clicked until all the required fields are filled, and `preventDefault()` on submit
+  - Merged the README change I made on GitHub since the old README wasn't up to date with the direction the repo was taking
+  - Started the `backend` by intializing its own venv, writing `pyproject.toml`, the `rugby_analysis` package with an src layout, an editable install, and a FastAPI app with a `/health` endpoint. All tested in the browser and the `/docs`
+  - The frontend skeleton is complete as of today
+- **Problems:**
+  - The radios weren't following the state as only `onChange` was there, so I had to add a `checked` (a controlled input)
+  - The file wasn't being stored as `onChange` saved the old value, and `value` can't be set on a file input, so I wrote the condition `event.target.files?.[0] ?? null` which checks for a file, and if it doesn't find one, remains as null
+  - Drag & drop didn't work as the handlers were on a hidden 1 pixel input, so I had to move them to `<label>`
+  - The ternary that adds the highlight was on the file-name span so I moved it to `<label>`
+  - Last night I modified the README directly on GitHub and forgot to make a pull today to update it which created a merge commit. From now on I'll `git pull` before every session
+  - `pyproject.toml` was "missing" as it was stored in `backend/.venv` so I had to move it back into `backend/`
+  - Forgot to change the venv I was using when starting with the backend, so it was showing some imports as wrong. Just switched to the right venv and it was fine
+  - When trying out the FastAPI app, I was searching for `/` instead of `/health` so I wasn't getting any results back. Only had to change the URL
+- **Decisions:**
+  - The backend gets its very own venv without PyTorch for now, so it installs only what it uses, and its Docker image stays small
+  - Decided on `pyproject.toml` + setuptools + src layout, with an editable install as it's the modern standard. An editable install also allows to make edits without reinstalling
+  - Using `fastapi[standard]` which includes Uvicorn and the `fastapi` command
+  - A `/health` endpoint returning `{"status": "ok"}` to verify functionality
+- **Next:**
+  - A test for `/health` (pytest), configuration from environment variables, CORS
+  - Dockerfiles for frontend and backend
+  - Adding the AI LOG for today about the styling of the pages
+- **Commits:** fc7421d, 39a2b54, 0089c59, 7c7f052, 9d30894, 99102b8, 311bd7c
