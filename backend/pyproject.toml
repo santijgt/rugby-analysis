@@ -12,7 +12,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = [
+    "pytest",
+    "pip-tools",
+    ]
 
 [tool.setuptools.packages.find]
 where = ["src"]
