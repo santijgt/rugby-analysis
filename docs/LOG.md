@@ -171,3 +171,35 @@
   - Dockerfiles for frontend and backend
   - Adding the AI LOG for today about the styling of the pages
 - **Commits:** fc7421d, 39a2b54, 0089c59, 7c7f052, 9d30894, 99102b8, 311bd7c
+
+### 2026-12-04 — Phase 2: Backend tests, configuration and Docker images
+- **Time:** 2h
+- **Did:**
+  - Added `pytest` as an optional dev dependency in `backend/pyproject.toml`, so it's only installed for development and stays out of the Docker image
+  - Wrote the first test, `backend/tests/test_health.py`, using FastAPI's `TestClient` to check that `/health` returns status 200 and
+  `{"status": "ok"}`
+  - Wrote `core/config.py` with `DATA_DIR`, read from the `RUGBY_DATA_DIR` environment variable (default `data`) and wrapped in `Path`, so each machine or container can choose where data is stored without changing code
+  - Removed the `okReturn` variable and just added the value directly into `/health` as it wasn't being used anywhere else
+  - Added pip-tools and generated `backend/requirements.txt` with `pip-compile` resulting in 59 packages and their exact version excluding dev tools
+  - Wrote `backend/Dockerfile` giving it the order of installing the dependencies before copying the code to take advantage of the cached steps and its `.dockerignore`. Built the Docker and checked `/health` and `/docs`
+  - Wrote `frontend/Dockerfile` (Node 22 builds the app, nginx serves only `dist/`), `nginx.conf` with the `try_files` fallback so React routes work when reloaded or opened directly instead of giving a 404 error, and it's `.dockignore`. Built and tested it
+- **Problems:**
+  - In `test_health.py` I was importing the whole module instead of the `TestClient` class. Fixed it by writing `from fastapi.testclient import TestClient`
+  - In `test_health.py` I was passing the whole `main.py` file instead of the `main.app` object to `TestClient()`
+  - In `config.py` I had the `Path(os.environ.get())` nesting reversed which would crash on import. I checked it with `python -c`
+  - In `backend/Dockerfile` line 4: used `CMD` instead of `RUN` to install the requirements (`RUN` runs during the build, `CMD` when the container starts)
+  - In `backend/Dockerfile` line 5: forgot to copy `pyproject.toml` and `src/` before installing the package, and the final `.` in `pip install`
+  - In `frontend/Dockerfile` line 3: a comma between the files in `COPY` (Docker arguments are separated by spaces only)
+- **Decisions:**
+  - Configurations come from the environment variables with defaults, prefixed with `RUGBY_`
+  - Used a lock file generated with `pip-compile` instead of only pinning FastAPI, so every sub-dependency is fixed too and builds are reproducible. `requirements.txt` is never edited by hand, since it could mess up the requirement versions
+  - Uvicorn listens on `0.0.0.0` inside the container so it can be reached from outside
+  - Chose nginx as the frontend web server because it's the industry standard and it will forward `/api` to the backend so everything shares the same address
+  - The `/api` proxy is added with `docker-compose` because nginx can't start if it doesn't find the backend
+- **Next:**
+  - `docker-compose.yml` to run both containers together
+  - A volume for `/data`
+  - The `/api` proxy in `nginx.conf`
+  - `.env.example`
+  - The frontend's first call to `/api/health` from `services/`
+- **Commits:** 64ab2ce, 2b85ceb, 9662736, 734a9d2, 6934d25, 783109c, d62bfd3, 99171fb, a95ff69
