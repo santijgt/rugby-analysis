@@ -203,3 +203,32 @@
   - `.env.example`
   - The frontend's first call to `/api/health` from `services/`
 - **Commits:** 64ab2ce, 2b85ceb, 9662736, 734a9d2, 6934d25, 783109c, d62bfd3, 99171fb, a95ff69
+
+### 2026-12-05 — Phase 2: Docker Compose, reverse proxy and first frontend-backend connection
+- **Time:** 2h15
+- **Did:**
+  - Moved the backend routes under `/api` (`/api/health`, `/api/docs`, `/api/openapi.json`) for when nginx asks for them, and updated the test
+  - Wrote `docker-compose.yml` to run both container images at the same time with a single command, with only the frontend published to my PC
+  - In `docker-compose.yml`, I added a `rugby-data` volume and `RUGBY_DATA_DIR=/data` in the backend
+  - Added a reverse proxy in `nginx.conf` so `/api...` is forwarded to `backend:8000` over the Compose network
+  - Wrote `services/health.ts` and connected it in the Header with `useState` and `useEffect`, using the new BackendStatus indicator (designed by Claude). Tested "Server ready", and "Server offline" responses
+  - Added Vite's dev proxy, so `npm run dev` and `fastapi dev` work the same way as Docker only for development
+  - Made the frontend port configurable with `FRONTEND_PORT` in a `.env` (Default 8080), and added `.env.example` so it can be uploaded to GitHub as a guide
+- **Problems:**
+  - In `docker-compose.yml` I mixed up YAML lists and mappings: line 5 combined both `environment` formats (`- RUGBY_DATA_DIR:/data`), while fixing it I removed the dash that the service's volumes list needs (line 7), and the top-level volume (line 17) was first a list item and then was missing its final `:`
+  - In `nginx.conf` line 10: `proxy_pass http://backend/api/health:8080;` had a path after the address, the wrong port (8080 is my PC's door to the frontend; Uvicorn is on 8000) and the port in the wrong place so I had to correct the mistakes
+  - `/api/health` kept showing an empty React page because the browser had cached the old page. `fn + f5` fixed it
+  - In `health.ts` I was comparing the whole object with `'ok'` instead of doing `data.status === 'ok'`
+  - In `Header.tsx`, `useState` was written without `[value, setter]` and was giving an unneeded `| null` as I was guiding myself with the other times I had used `useState`
+  - In `vite.config.ts` I had a similar mistake to the last. I was using `fileURLToPath(new URL('http://backend:8000'))`, as it was the one I had used before in the file instead of writing it correctly
+- **Decisions:**
+  - Kept the `/api` prefix in the backend, so paths are the same everywhere and `/docs` works behind the proxy
+  - The backend isn't published to my PC: only nginx reaches it, inside the Compose network
+  - A named volume for `/data`, only on the backend, because it's the only part that writes files
+  - The health service returns `true`/`false` and also checks the JSON body
+  - The root `docker-compose.yml` is for development only; the published version in `deploy/` will download the images from ghcr.io
+  - Only host-dependent settings go in `.env`. `RUGBY_DATA_DIR` stays in the compose file because `/data` is the same inside every container
+- **Next:**
+  - GitHub Actions: build both images on every push and publish them on ghcr.io
+  - Decide public or private images; tag `v0.1.0`
+- **Commits:** 1068dbb, afb4642, 87d3746, ec410cb, 4a4705c, a68d1df, f3571ce, 042aa0d
