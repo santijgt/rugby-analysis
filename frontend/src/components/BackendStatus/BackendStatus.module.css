@@ -1,0 +1,60 @@
+/* Connection indicator in the header: a small floodlight and a label. */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-chalk-muted);
+  white-space: nowrap;
+}
+
+/* The floodlight: a small round light */
+.light {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-line);
+}
+
+/* Waiting for an answer: the light slowly dims and brightens */
+.checking .light {
+  background: var(--color-chalk-muted);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+/* The server answered: the floodlight is on */
+.online {
+  color: var(--color-chalk);
+}
+
+.online .light {
+  background: var(--color-chalk);
+  box-shadow: 0 0 6px 1px var(--color-chalk);
+}
+
+/* No answer: the light and the text turn red */
+.offline {
+  color: var(--color-error);
+}
+
+.offline .light {
+  background: var(--color-error);
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.3;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* No pulsing for people who turned animations off */
+@media (prefers-reduced-motion: reduce) {
+  .checking .light {
+    animation: none;
+  }
+}
