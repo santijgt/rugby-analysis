@@ -1,5 +1,10 @@
 import { NavLink } from 'react-router'
+import { useState, useEffect } from 'react'
+import BackendStatus, {
+  type ServerStatus,
+} from '@/components/BackendStatus/BackendStatus'
 import styles from './Header.module.css'
+import { isBackendOnline } from '@/services/health'
 
 // The pages shown in the navigation, in order.
 // `path` must match the routes defined in App.tsx.
@@ -10,6 +15,13 @@ const NAV_ITEMS = [
 ]
 
 function Header() {
+  const [serverStatus, setServerStatus] = useState<ServerStatus>('checking')
+  useEffect(() => {
+    isBackendOnline().then((online) =>
+      setServerStatus(online ? 'online' : 'offline'),
+    )
+  }, [])
+
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -35,6 +47,8 @@ function Header() {
             ))}
           </ul>
         </nav>
+
+        <BackendStatus status={serverStatus} />
       </div>
     </header>
   )
