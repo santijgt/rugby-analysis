@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
-app = FastAPI(title="Rugby Analysis API")
+app = FastAPI(title="Rugby Analysis API", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
-@app.get("/health")
+@app.get("/api/health")
 def health():
     return {"status": "ok"}
