@@ -232,3 +232,26 @@
   - GitHub Actions: build both images on every push and publish them on ghcr.io
   - Decide public or private images; tag `v0.1.0`
 - **Commits:** 1068dbb, afb4642, 87d3746, ec410cb, 4a4705c, a68d1df, f3571ce, 042aa0d
+
+### 2026-12-06 — Phase 2: GitHub Actions publishing the images to ghcr.io
+- **Time:** 50min
+- **Did:**
+  - Learned what CI/CD is and how GitHub Actions works: workflows, triggers, jobs, runners, steps (run: vs uses:), the registry, image tags and GITHUB_TOKEN
+  - Wrote `.github/workflows/publish-images.yml`. On every push to `main` (or a `v*` tag), a GitHub runner downloads the code, logs in to ghcr.io and builds and pushes both backend and frontend images
+  - Each image is tagged `latest`, sha-<commit> with the commit that relates to it and the version number (when a `v*` tag is pushed), using `docker/metadata-action`
+  - Watched the first run in the Actions tab, made both packages public, and tested it with docker pull from my PC without logging in
+  - Removed the old manual images (`rugby-backend`, `rugby-frontend`) and the leftover dangling images to make space for later
+- **Problems:**
+  - `publish-images.yml` line 8: wrote `permission:` instead of `permissions:`, and lines 9–10 had the permissions mixed up (packages: read and an images permission that doesn't exist). Then I gave `contents: write` when the it only needs `read`
+  - I indented the backend's `with:` block, so GitHub would have rejected the workflow
+  - `docker pull` failed with a at first because Docker Desktop wasn't open
+- **Decisions:**
+  - Public images, so the launcher then needs no login. Will probably be private later
+  - `GITHUB_TOKEN` instead of a password to reduce leaking risks
+  - Least privilege: contents: read and packages: write only
+  - Three kinds of tags: `latest` for the launcher, `sha-` to pinpoint any past version, and version numbers for releases
+  - The `v0.1.0` tag waits until Dec 10–11, so it marks the exact version shown at the demo
+- **Next:**
+  - `deploy/:` a compose file that uses the published images, plus Iniciar.bat and Detener.bat (with a check that Docker Desktop is open)
+  - Checkpoint: the whole pipeline working end to end
+- **Commits:** 7bbbffe
