@@ -255,3 +255,29 @@
   - `deploy/:` a compose file that uses the published images, plus Iniciar.bat and Detener.bat (with a check that Docker Desktop is open)
   - Checkpoint: the whole pipeline working end to end
 - **Commits:** 7bbbffe
+
+### 2026-12-07 — Phase 2: The launcher (deploy folder) and the Dec 7 checkpoint
+- **Time:** 35min
+- **Did:**
+  - Made the repo public as of now but will make it private after the first demo
+  - Wrote `deploy/docker-compose.yml` with the same attributes as the dev version, but with `image` instead of `build`. Also gave it the name `rugby-analysis`
+  - Added `name: rugby-analysis-dev` to the root compose file so the dev and deploy versions don't share containers on my PC
+  - Wrote `deploy/Iniciar.bat`. It checks that Docker Desktop is open, downloads the latest images, starts the app and opens the browser, with a Spanish message for each step and each possible error
+  - Wrote `deploy/Detener.bat`. It uses the same Docker check, then `docker compose down` (without `-v`, so the data in the volume is kept)
+  - Added `.gitattributes` so `.bat` files always get Windows line endings (CRLF), on any PC and in GitHub downloads
+  - Tested that the `deploy/` scripts worked
+- **Problems:**
+  - Both compose files had the same project name (the folder name), so one would have replaced the other's containers. Fixed with `name:`
+  - In `Iniciar.bat` I wrote `>null` instead of `>nul`, which would have created a file called `null`
+  - The `.bat` files were stored with `LF` line endings in the repo, which `cmd` doesn't handle well
+- **Decisions:**
+  - Public images and repo until after the demo
+  - The professor will get the `deploy/` folder to check it works
+  - Messages in Spanish and without accents
+  - `Detener.bat` uses plain `down`, never `-v`, so the data is never deleted
+  - The `v0.1.0` tag and a GitHub release with `deploy.zip`
+- **Next:**
+  - Repo cleanup
+  - New favicon, and use its push to test that a change reaches the launcher
+  - Updating the README
+- **Commits:** c8c2a05, ccbef13, ac4beb2, f391f73
