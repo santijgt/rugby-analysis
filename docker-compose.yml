@@ -1,3 +1,4 @@
+name: rugby-analysis-dev
 services:
   backend:
     build: ./backend
