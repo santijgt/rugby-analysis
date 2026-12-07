@@ -1,0 +1,18 @@
+name: rugby-analysis
+services:
+  backend:
+    image: ghcr.io/santijgt/rugby-analysis-backend:latest
+    environment:
+      RUGBY_DATA_DIR: /data
+    volumes:
+      - rugby-data:/data
+
+  frontend:
+    image: ghcr.io/santijgt/rugby-analysis-frontend:latest
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+volumes:
+  rugby-data:
