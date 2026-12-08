@@ -10,8 +10,40 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Backend testing
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          pip install -e ".[dev]"
+          pytest
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Frontend testing
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run format:check
+          npm run build
+
   publish:
     runs-on: ubuntu-latest
+    needs: test
     steps:
       - name: Get the code
         uses: actions/checkout@v6
