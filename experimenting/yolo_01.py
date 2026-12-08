@@ -1,15 +1,17 @@
 import sys
 import cv2
 from time import perf_counter
+from pathlib import Path
 from ultralytics import YOLO
 
+SCRIPT_DIR = Path(__file__).parent
 TARGET_SIZE = 960
 VIDEO_PATH = "data/personal_tracking.mp4"
 run = True
 exit_val = ord("q")
 video = cv2.VideoCapture(VIDEO_PATH)
 frame_time = 1/30
-model = YOLO("yolo26n.pt")
+model = YOLO(SCRIPT_DIR / "yolo26n.pt")
 
 if not video.isOpened():
     print(f"Couldn't open {VIDEO_PATH}")
