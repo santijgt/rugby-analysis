@@ -281,3 +281,47 @@
   - New favicon, and use its push to test that a change reaches the launcher
   - Updating the README
 - **Commits:** c8c2a05, ccbef13, ac4beb2, f391f73
+
+### 2026-12-08 — Phase 2: Repo cleanup, favicon, README and tests before publishing
+- **Time:** 1h
+- **Did:**
+  - Deleted the Vite template leftovers (`frontend/public/icons.svg`, `frontend/README.md`) with `git rm`
+  - Moved the Phase 1 files into `experimenting/`: `requirements.txt` and `setup_check.py` with `git mv`, and `yolo26n.pt` with a normal move (it's ignored, so Git doesn't track it). Removed the empty `tools/` folder
+  - `yolo_01.py` now loads the weights from the script's own folder (`Path(__file__).parent`), so it works from any folder and Ultralytics doesn't download a new copy
+  - New favicon (rugby goalposts) and page title `Rugby Analysis`, designed by Claude. Pushing it also tested the whole pipeline: the new icon reached the launcher
+  - README rewritten in English with How to use it, Development (with and without Docker, checks, publishing) and Experiments, and tested from a fresh clone
+  - Added a `test` job to the workflow: it runs pytest and the frontend's lint, format check and build, and `publish` waits for it with `needs: test`
+  - Reordered `.gitattributes` (general rule first) and added `deploy/.env.example`
+- **Problems:**
+  - Moved the `tools` folder in the File Explorer after `git mv`, which left `setup_check.py` in `experimenting/tools/` and a broken rename in Git
+  - My first README draft described the steps instead of giving the commands, and the Experiments setup had a `cd experimenting` that would have broken the requirements path
+  - `npm run format:check` failed on `health.ts` because my local copy had Windows line endings. Fixed with `npm run format`
+- **Decisions:**
+  - The README stays in English, like the code and the LOG. The Spanish documents are separate
+  - Build file paths from the script's location (`__file__`) instead of from the current folder
+  - Nothing is published unless the tests and checks pass, so `latest` is always a working version
+- **Next:**
+  - Documents with the planning chat (README description, `ARQUITECTURA.md`, DI document)
+  - Test the launcher on another PC, the `v0.1.0` tag and a GitHub Release with `deploy.zip`
+- **Commits:** ac6b6f9, 1a706a2, 9468da7, eb9ce84, 3344b6e, e0e8eaa, b39bae8
+
+### 2026-12-09 — Phase 2: Documents and the v0.1.0 release
+- **Time:** 40min
+- **Did:**
+  - Reviewed the documents drafted with the planning chat: the README's Description and Stack sections, `ARQUITECTURA.md` and the DI document
+  - Kept `docs/ARQUITECTURA.md` out of the repo (in `.gitignore`), with my professor's agreement
+  - Set the frontend version to `0.1.0` with `npm version 0.1.0 --no-git-tag-version`, which updates both `package.json` and `package-lock.json`
+  - Created the annotated tag `v0.1.0` on a commit that passed CI, and pushed it. The workflow built the images again and tagged them `0.1.0`
+  - Created `deploy.zip` with `Compress-Archive`, outside the repo
+  - Published the GitHub Release `v0.1.0` with release notes and `deploy.zip` attached, and tested it by downloading and running it
+- **Problems:**
+  - Accidentally restored old files from the Recycle Bin (the Vite demo files and an empty `docker/metadata-action@v6` file), which appeared as untracked in `git status`. Deleted them
+- **Decisions:**
+  - Annotated tag (it stores who, when and a message) instead of a lightweight one
+  - The zip's compose file keeps `:latest`, so the launcher always gets the newest version. The `0.1.0` images stay available
+  - The zip isn't committed: it's a release file, not source code
+- **Next:**
+  - Test the launcher on another PC
+  - AI-use log summary and the study session
+  - Final check and hand in on Dec 11
+- **Commits:** 16f8f92, 72a1711, affb022, 90b468d (+ tag `v0.1.0`)
