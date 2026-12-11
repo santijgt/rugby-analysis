@@ -325,3 +325,31 @@
   - AI-use log summary and the study session
   - Final check and hand in on Dec 11
 - **Commits:** 16f8f92, 72a1711, affb022, 90b468d (+ tag `v0.1.0`)
+
+### 2026-12-11 — Phase 2: Match upload on a feature branch
+- **Time:** 2h
+- **Did:**
+  - Changed the stack on the About page from YOLO to RF-DETR on `main`, so the demo shows the detector we're going to use
+  - Created the `feature/upload` branch so the new work doesn't reach `main` (and the professor's `latest`) until after the demo
+  - Wrote `api/matches.py` with its own router and a `POST /api/matches` endpoint that receives the video and the camera type, and connected it in `main.py` with `include_router`
+  - The endpoint saves the video in chunks of 1 MB under a name generated with `uuid`, so it never loads the whole file in memory and the user's file name isn't used
+  - Added validation in the backend: `Literal` for the camera type (422 if it's not `fixed` or `following`) and a 415 error if the file isn't MP4 or MOV
+  - Wrote `tests/test_matches.py` with three tests (valid upload, wrong camera type, wrong file type), using `tmp_path` and `monkeypatch` so they don't save anything in my real `data` folder
+  - In `nginx.conf` I added `client_max_body_size 10G` and `proxy_request_buffering off`, so big videos can go through nginx
+  - Wrote `services/matches.ts` to send the form with `FormData`, and connected it in `UploadMatch.tsx` with an async `handleSubmit` and the upload states, using the new UploadFeedback messages (designed by Claude). Tested the upload, and the error when the backend is stopped
+- **Problems:**
+  - In `matches.py` I imported `Path` from `fastapi` instead of `pathlib`, which is a different thing with the same name
+  - The line that builds the file name mixed `/` and `+` (Python does `/` first) and had a double dot, as `.suffix` already includes it
+  - In `matches.ts` I was sending the file as `'file'` instead of `'video'`, typed the answer as a `boolean`, wrote the URL without the `/` at the start and used `${}` inside single quotes, so I had to correct the mistakes
+  - `FormEvent` doesn't exist in the React version I have, it's now called `SubmitEvent`
+  - Without the nginx settings, any video over 1 MB gave a 413 error in Docker
+- **Decisions:**
+  - New features go on branches until the demo is done
+  - The server decides the file names, to avoid two files with the same name and paths like `../`
+  - The backend checks its own input and doesn't trust the frontend
+  - The upload service throws the error so the page can show it, instead of returning `false` like `isBackendOnline`
+  - Use the two terminals while coding and Docker as the final check
+- **Next:**
+  - Test the launcher on another PC, the AI log summary and the study session before the demo on Monday
+  - After the demo, merge `feature/upload` and start testing RF-DETR on the laptop CPU
+- **Commits:** d0ae157 (main); e0c3f02, aaaaaa1, 1ddf791, 0d76661, 50ffe29, 5701aa8, 6f5c8f8, d2d9e82 (feature/upload)
