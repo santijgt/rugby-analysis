@@ -1,9 +1,14 @@
---extra-index-url https://download.pytorch.org/whl/cpu
+﻿--extra-index-url https://download.pytorch.org/whl/cpu
+
+annotated-types==0.8.0
 anyio==4.16.0
+av==19.0.2
 certifi==2026.11.20
 charset-normalizer==3.5.3
+colorama==0.4.6
 contourpy==1.4.0
 cycler==0.12.1
+defusedxml==0.7.1
 filelock==4.2.4
 fonttools==4.69.1
 fsspec==2026.9.0
@@ -25,13 +30,22 @@ pillow==13.0.0
 polars==2.2.0
 polars-runtime-32==2.2.0
 psutil==7.2.2
+pydantic==2.14.4
+pydantic_core==2.50.5
+pyDeprecate==0.16.0
 pyparsing==3.3.3
 python-dateutil==4.0.0
+PyYAML==6.0.4
 requests==2.34.2
+rfdetr==1.13.1
+scipy==1.18.1
 setuptools==78.1.0
+supervision==0.33.2
 sympy==1.14.0
 torch==2.15.0+cpu
 torchvision==0.29.2+cpu
+tqdm==4.70.1
+typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
 ultralytics==8.4.224
