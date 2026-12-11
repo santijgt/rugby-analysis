@@ -14,7 +14,7 @@ router = APIRouter(prefix="/api/matches")
 async def upload_match(video: UploadFile, camera_type: Literal["fixed", "following"] = Form()):
 
     if video.content_type not in ALLOWED_TYPES:
-        raise HTTPException(status_code=415, detail="Only MP4 or QUICKTIME videos are allowed")
+        raise HTTPException(status_code=415, detail="Only MP4 or MOV videos are allowed")
 
     MATCHES_DIR.mkdir(parents=True, exist_ok=True)
     match_id = uuid.uuid4().hex
