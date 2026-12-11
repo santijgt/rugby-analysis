@@ -1,6 +1,10 @@
-import { useState } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import Button from '@/components/Button/Button'
+import UploadFeedback, {
+  type UploadStatus,
+} from '@/components/UploadFeedback/UploadFeedback'
 import styles from './UploadMatch.module.css'
+import { uploadMatch } from '@/services/matches'
 
 // The two kinds of footage the analysis supports.
 const CAMERA_TYPES = [
@@ -21,6 +25,22 @@ function UploadMatch() {
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [fileDrag, setFileDrag] = useState(false)
   const somethingMissing = videoFile == null || !camType
+  const [uploadStatus, setUploadStatus] = useState<UploadStatus>('idle')
+  const [uploadError, setUploadError] = useState('')
+
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!videoFile) return
+    setUploadStatus('uploading')
+    setUploadError('')
+    try {
+      await uploadMatch(videoFile, camType)
+      setUploadStatus('done')
+    } catch (error) {
+      setUploadStatus('error')
+      setUploadError(error instanceof Error ? error.message : 'Upload failed')
+    }
+  }
 
   return (
     <div className={styles.page}>
@@ -32,11 +52,7 @@ function UploadMatch() {
         </p>
       </header>
 
-      {/* TODO (Santiago): Send the video to the backend */}
-      <form
-        className={styles.form}
-        onSubmit={(event) => event.preventDefault()}
-      >
+      <form className={styles.form} onSubmit={handleSubmit}>
         <section className={styles.step} aria-labelledby="file-title">
           <h2 id="file-title" className={styles.stepTitle}>
             Match video
@@ -100,13 +116,17 @@ function UploadMatch() {
         </fieldset>
 
         <div className={styles.actions}>
-          <Button type="submit" disabled={somethingMissing}>
-            Start analysis
+          <Button
+            type="submit"
+            disabled={somethingMissing || uploadStatus === 'uploading'}
+          >
+            {uploadStatus === 'uploading' ? 'Uploading…' : 'Start analysis'}
           </Button>
           <p className={styles.note}>
             A full match takes about as long to analyse as it lasts. You can
             leave the page open while it runs.
           </p>
+          <UploadFeedback status={uploadStatus} errorMessage={uploadError} />
         </div>
       </form>
     </div>

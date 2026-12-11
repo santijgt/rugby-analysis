@@ -1,0 +1,80 @@
+/* Upload message under the form: uploading, done or error. */
+
+.feedback {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-turf-raised);
+  border: var(--border);
+  border-left-width: 4px; /* the coloured edge says which state it is */
+  border-radius: var(--radius-md);
+  color: var(--color-chalk-muted);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  color: var(--color-chalk);
+}
+
+.uploading {
+  border-left-color: var(--color-chalk-muted);
+}
+
+.done {
+  border-left-color: var(--color-gold);
+}
+
+.done .heading {
+  color: var(--color-gold);
+}
+
+.error {
+  border-left-color: var(--color-error);
+}
+
+.error .heading {
+  color: var(--color-error);
+}
+
+/* While uploading: a thin line with a chalk mark sliding along it.
+   It shows that something is happening, not how much is done. */
+.track {
+  position: relative;
+  display: block;
+  height: 3px;
+  margin-top: var(--space-3);
+  overflow: hidden;
+  background: var(--color-line);
+  border-radius: 2px;
+}
+
+.bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: var(--color-chalk);
+  border-radius: 2px;
+  animation: slide 1.4s ease-in-out infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(340%);
+  }
+}
+
+/* No sliding for people who turned animations off: a still mark instead */
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}
