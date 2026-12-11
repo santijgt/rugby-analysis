@@ -8,7 +8,7 @@ const STACK = [
     role: 'Receives the videos and serves the results',
   },
   {
-    name: 'OpenCV + YOLO',
+    name: 'OpenCV + RF-DETR',
     role: 'Finds and follows the players in each frame',
   },
   { name: 'Docker', role: 'Runs everything on your computer with one click' },
