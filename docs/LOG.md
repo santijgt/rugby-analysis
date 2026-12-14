@@ -353,3 +353,38 @@
   - Test the launcher on another PC, the AI log summary and the study session before the demo on Monday
   - After the demo, merge `feature/upload` and start testing RF-DETR on the laptop CPU
 - **Commits:** d0ae157 (main); e0c3f02, aaaaaa1, 1ddf791, 0d76661, 50ffe29, 5701aa8, 6f5c8f8, d2d9e82 (feature/upload)
+
+### 2026-12-14 — Phase 1: RF-DETR on the laptop CPU (+ merging the upload)
+- **Time:** 2h20 (22min on Dec 11 night + 2h today)
+- **Did:**
+  - Created the `experiment/rfdetr` branch from `main` and installed `rfdetr` in the root `.venv` with the CPU index, checking that PyTorch stayed `2.15.0+cpu`. Updated `experimenting/requirements.txt` with `pip freeze` and added back the `--extra-index-url` line
+  - After the demo, merged `feature/upload` into `main` with my first pull request (#1), and then merged `main` into `experiment/rfdetr` so the log entries don't conflict later
+  - Wrote `experimenting/rfdetr_01.py` based on `yolo_01.py`: it times only the detection, draws the boxes of the people myself and prints the average ms per frame without the first 5 frames
+  - Compared YOLO and RF-DETR Nano on the same clip, then tried the optimized predictor (`model.inference()`) and different thresholds
+  - Got a rugby clip from Pexels (`data/rugby.mp4`, following camera, two different kits, rucks and a crowd in the stands)
+  - Wrote `experimenting/rfdetr_02.py` with the model chosen in a `MODEL_CLASS` constant, and compared Nano and Small on the rugby clip
+  - Added `*.pth` to `.gitignore`
+- **Results:**
+  - YOLO26n: ~60 ms per frame on `people_moving.mp4`
+  - RF-DETR Nano: ~199 ms, and ~173 ms with the optimized predictor (`people_moving.mp4`); ~189 ms on `rugby.mp4`
+  - RF-DETR Small: ~330 ms (`people_moving.mp4`) and ~325 ms (`rugby.mp4`), about 1.7 times Nano
+  - Threshold 0.3 gave false boxes and duplicates, and 0.4 didn't change much, so I kept 0.5
+  - Both models detect people close to the camera well. Small finds some of the far players better, but neither can tell apart the players inside a ruck
+- **Problems:**
+  - In `rfdetr_01.py` I wrote `RFEDTRNano` instead of `RFDETRNano`, imported `COCO_CLASSES` from the wrong place, used `COLOR_BAYER_BG2RGB` instead of `COLOR_BGR2RGB` and still had YOLO's `results[0].plot()`
+  - I was creating the `times` list inside the loop, so it only kept the last frame
+  - `optimize_for_inference()` doesn't exist in the RF-DETR version I have (1.13.1). It's now `model.inference()`, which returns a separate predictor
+  - In `rfdetr_02.py` I put the `()` in `MODEL_CLASS = RFDETRSmall()`, so it was holding a model and not the class
+  - VS Code showed the imports as errors because it still had `backend\.venv` selected as the interpreter
+  - Git opened Vim for the merge message, which I closed with `:wq`
+- **Decisions:**
+  - YOLO stays in `experimenting/` as the speed reference, it never goes into the product
+  - Install plain `rfdetr`, never `rfdetr[plus]`, because the bigger models have a different licence
+  - Detection results only count on rugby footage, not on the other clips
+  - Use Nano for now with frame sampling (about 30 minutes per match at 2 frames per second), and keep the model easy to change
+  - Rucks will be treated as one position on the pitch instead of trying to separate the players
+- **Next:**
+  - Tracking with ByteTrack so players keep their identity through the rucks
+  - Only count the people on the pitch (not the crowd)
+  - Get fixed-camera footage from the halfway line and test Small again there
+- **Commits:** 2a16499 (Dec 11); 28a1bdb (PR #1 on main); c9b96f4, 916e09a, f03ee53, 22d01fd, c216e39 (experiment/rfdetr)
