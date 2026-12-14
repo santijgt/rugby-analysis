@@ -6,7 +6,7 @@ from ultralytics import YOLO
 
 SCRIPT_DIR = Path(__file__).parent
 TARGET_SIZE = 960
-VIDEO_PATH = "data/personal_tracking.mp4"
+VIDEO_PATH = "data/people_moving.mp4"
 run = True
 exit_val = ord("q")
 video = cv2.VideoCapture(VIDEO_PATH)
