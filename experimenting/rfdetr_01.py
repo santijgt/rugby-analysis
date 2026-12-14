@@ -10,6 +10,7 @@ run = True
 exit_val = ord("q")
 video = cv2.VideoCapture(VIDEO_PATH)
 model = RFDETRNano()
+predictor = model.inference()
 times = []
 
 if not video.isOpened():
@@ -29,7 +30,7 @@ while run:
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
         start = perf_counter()
-        detections = model.predict(rgb, threshold=0.5)
+        detections = predictor.predict(rgb, threshold=0.5)
         end = perf_counter()
         ms = 1000 * (end - start)
         times.append(ms)
