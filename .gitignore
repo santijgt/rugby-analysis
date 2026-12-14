@@ -2,6 +2,7 @@
 *.mp4
 *.avi
 *.pt
+*.pth
 *.onnx
 *.mov
 runs/
