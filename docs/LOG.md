@@ -388,3 +388,40 @@
   - Only count the people on the pitch (not the crowd)
   - Get fixed-camera footage from the halfway line and test Small again there
 - **Commits:** 2a16499 (Dec 11); 28a1bdb (PR #1 on main); c9b96f4, 916e09a, f03ee53, 22d01fd, c216e39 (experiment/rfdetr)
+
+### 2026-12-15 — Phase 1: tracking with ByteTrack and the ball test
+- **Time:** 1h40 (1h in the afternoon + 40min at night)
+- **Did:**
+  - Installed `trackers` in the root `.venv`, because the ByteTrack that came with `supervision` was removed in the version I have (0.33.2), and updated `experimenting/requirements.txt`
+  - Wrote `experimenting/rfdetr_03.py`: Nano + `ByteTrackTracker`, only with the people detections, drawing each player's ID above his box and timing the tracker separately from the detection
+  - Wrote `experimenting/rfdetr_04.py` to test the ball (`sports ball` in COCO): the model predicts with a low threshold so ByteTrack also gets the weak boxes, and the ball has its own threshold (0.3). It draws the ball in yellow with its confidence and prints the % of frames where a ball was found. The tracker now uses the FPS of the video instead of a fixed 30
+  - Got a second clip from Pexels (`data/rugby2.mp4`, fixed camera at the halfway line, 4K at 60 fps) because in `rugby.mp4` the ball was almost never visible. Link: https://www.pexels.com/video/rugby-game-action-on-outdoor-field-40673791/
+  - Compared Nano and Small on the new clip with the whole script (people + tracking + ball), and tried the ball threshold at 0.1 and 0.2
+- **Results:**
+  - On `rugby.mp4`, Nano + tracking: ~168 ms per frame. Most IDs stayed the same, only one player lost his number in a ruck and it was given to another one
+  - The tracker takes about 1 ms per frame, so almost all the time is the detection
+  - Ball on `rugby.mp4`: nothing above 0.3. At 0.1 it found background things, and the real ball only for a few frames
+  - On `rugby2.mp4`:
+
+    | Model | ms per frame | Tracker | Frames with a ball |
+    |---|---|---|---|
+    | RF-DETR Nano | 154 | 0.8 ms | 0.5% |
+    | RF-DETR Small | 312 | 1.0 ms | 7.2% |
+
+  - All the balls Small found were the real ball, no false positives. At 0.2 it gave more wrong boxes than real ones, so 0.3 stays
+  - For the players both models were about the same (Small a bit better with the far ones), and in the scrum no one is told apart. The IDs were good on both with the fixed camera
+- **Problems:**
+  - `PERSON_ID` was the text `"person"`, but `class_id` is a number (1 for person, 37 for the ball)
+  - I was drawing the boxes before `tracker.update()`, so there were no IDs yet, and I compared the whole `tracker_id` array with `-1` instead of each ID inside the loop
+  - `putText` had the arguments in the wrong order, a fixed position and a decimal thickness
+  - In `rfdetr_04.py` I didn't start the ball counter at 0, used `tracker_id` on the balls (they aren't tracked), formatted the whole confidence array instead of one value, and `(255,255,0)` is cyan in OpenCV, not yellow (it uses BGR)
+- **Decisions:**
+  - Keep ByteTrack, it's good enough with the fixed camera and costs nothing in time
+  - Keep Nano for the players. Small is twice as slow and only a bit better
+  - The pretrained model isn't enough for the ball with either size, so it will need fine-tuning. The input size seems to be what helps the most, so it's something to test then
+  - Ball threshold at 0.3
+- **Next:**
+  - Tell the professor that the ball needs fine-tuning and ask which stats really need it
+  - Only count the people on the pitch (not the crowd)
+  - Try a longer `lost_track_buffer` and BoT-SORT for the following camera
+- **Commits:** b82d7ee, 255c976, 0c465d8 (experiment/rfdetr)
