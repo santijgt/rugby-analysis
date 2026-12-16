@@ -87,7 +87,7 @@ python -m pip install -r experimenting/requirements.txt
 ```
 Run the scripts from the repo root, for example:
 ```
-python experimenting/yolo_01.py
+python experimenting/02_yolo/yolo_01.py
 ```
 
 ## Progress log
