@@ -425,3 +425,46 @@
   - Only count the people on the pitch (not the crowd)
   - Try a longer `lost_track_buffer` and BoT-SORT for the following camera
 - **Commits:** b82d7ee, 255c976, 0c465d8 (experiment/rfdetr)
+
+### 2026-12-16 — Phase 1: first stats with the ball, pitch filter and team colours
+- **Time:** 4h45 (3h30 in the afternoon + 1h15 at night)
+- **Did:**
+  - Chose the first stats that can use the ball: territory (% of time the play is in each half) and later possession (which team has the ball)
+  - Wrote `experimenting/rfdetr_05.py`: every frame it calculates a "play point", which is the centre of the ball when it's detected, and if not, a point worked out from the players' feet (bottom centre of each box). Drew the halfway line (`HALFWAY_X`) and counted the frames on each side to get the % at the end
+  - Added a pitch filter: a polygon (`PITCH`) that follows the far side and the touchline, and `cv2.pointPolygonTest` checks if each player's feet are inside it. Used a mouse click callback to get the exact coordinates of the frame
+  - Changed the average of all players for the densest group: for each player I count how many players are closer than `NEIGHBOUR_DISTANCE`, and the play point is the middle of the biggest group
+  - Wrote `experimenting/rfdetr_06.py`: only guess the play point when there's a real group (`MIN_GROUP = 4`), and team colours. It takes the average colour of each player's shirt, collects them during the first 60 frames and uses k-means (`cv2.kmeans`, k = 2) to find the colour of each team. After that, every player goes to the closest team colour and his box is drawn in that colour
+  - My professor gave me his team's YouTube channel with their matches. Instead of downloading from YouTube, I asked him for the original files and permission to use them for training
+  - Started preparing the fine-tuning: decided the classes (`player`, `ball`, `referee`) and installed Label Studio with Docker (only on localhost, port 8081, with a volume), and created a practice project
+- **Results:**
+
+  | Version (`rugby2.mp4`) | Left | Right |
+  |---|---|---|
+  | Average of all people | 4.1% | 95.9% |
+  | Only confirmed players | 99.2% | 0.8% |
+  | Pitch filter + average | 96.8% | 3.2% |
+  | Pitch filter + densest group | 11.9% | 88.1% |
+
+  - The real answer is in between: the scrum is on the right at the start and then the play goes to the left. The densest group works for scrums and rucks, but when the ball leaves the scrum the players stay together for a moment and the point stays there
+  - The ball is only detected in about 2% of the frames, so almost all the time the play point is a guess
+  - k-means separates both teams correctly most of the time. The referee gets put in one of the teams because there are only two groups
+- **Problems:**
+  - The crowd was counted as players: their boxes had low confidence and no ID (`-1`), so they weren't drawn but they were still in the average
+  - The players in the scrum also had no ID, so counting only the confirmed players lost the scrum. The pitch filter fixed both problems
+  - My first diagonal of the pitch followed the dashed line, which is inside the pitch, and left the scrum out. The right one is the solid touchline
+  - The coordinates taken from screenshots were wrong because the window is bigger than the frame and has the title bar on top
+  - In `rfdetr_05.py` I used `x1, y1, x2, y2` before creating them, replaced the totals instead of adding to them (`=` instead of `+=`) and created the counters outside the loop, so they never went back to 0
+  - The players' total wasn't divided by the number of players, and the dot was drawn after the loop, when the video had already finished
+  - In `rfdetr_06.py` the shirt crop wasn't centred, the empty crops of far players weren't checked, and the team decision wasn't indented inside the `else`, so it crashed during the calibration
+- **Decisions:**
+  - Play point: the ball when it's detected, and if not, the densest group of players inside the pitch, only if it has at least 4 players. If there's neither, the frame doesn't count
+  - Use the feet (bottom of the box) as the position of each player, because that's the point that is on the grass
+  - Stop improving the guess: the real solution is a fine-tuned model that sees the ball
+  - Teams found automatically with k-means, learnt once at the start and not every frame
+  - Footage: original files from the club with written permission, never downloaded from YouTube. The videos stay private in `data/`
+  - Fine-tuning classes: `player`, `ball` and `referee`. Labelling in Label Studio running locally in Docker
+- **Next:**
+  - Script to extract frames from a video, and practise labelling with the Pexels clips
+  - Pre-labelling script so the model suggests the player boxes
+  - Possession stat, and handle the referee (k = 3 or ignore him)
+- **Commits:** 1e52646, a37e792 (experiment/rfdetr)
