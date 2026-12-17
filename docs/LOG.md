@@ -468,3 +468,30 @@
   - Pre-labelling script so the model suggests the player boxes
   - Possession stat, and handle the referee (k = 3 or ignore him)
 - **Commits:** 1e52646, a37e792 (experiment/rfdetr)
+
+### 2026-12-17 — Phase 1: first labelling and pre-labelling for the fine-tuning
+- **Time:** 2h55 (25min on Dec 16 night after the log + 2h30 today)
+- **Did:**
+  - On Dec 16, after the log: organised `experimenting/` into numbered folders by topic (`00_docker_hello` to `05_stats`) and updated the path in the README. My professor sent me a full match from his team (`data/rugby3.mp4`, 85 min, 720p, following camera)
+  - Wrote `experimenting/06_fine_tuning/extract_frames.py`: it goes through the video with `grab()` and only gets the image with `retrieve()` every 5 seconds, then saves it with the frame number in the name. Got 1020 frames from `rugby3.mp4` in `data/frames/rugby3/`
+  - Labelled my first 34 frames by hand in Label Studio (`player`, `ball`, `referee`) and timed it. Made labelling rules so all the frames are done the same way
+  - Exported the labels as a backup in `data/labels/` (COCO zip and Label Studio JSON)
+  - Recreated the Label Studio container with the frames folder as a read-only volume and local files enabled, so Label Studio can open the images from my folder. Created the `rugby3` project with a local files storage
+  - Wrote `experimenting/06_fine_tuning/prelabel.py`: it runs the pretrained model on every frame and writes the boxes it finds (players and balls) as a JSON that Label Studio can import as suggestions, so I only have to correct them. Ran it and got `data/labels/rugby3_tasks.json`
+- **Results:**
+  - Labelling by hand: 34 frames in about 1 hour, around 1 min 45 s per frame. 400 frames would be about 12 hours, so the pre-labelling is needed
+- **Problems:**
+  - In `extract_frames.py` the folder was a text instead of a `Path`, `mkdir` and the print were inside the loop, the loop never ended because I didn't check `grab()`, and `imwrite` had the folder instead of the file name
+  - In Label Studio local file serving said it was disabled. It needed the environment variables written in two ways (with and without `LABEL_STUDIO_` at the start)
+  - In `prelabel.py` I wrote `label: "player"` instead of `label = "player"`, used two `if` instead of `elif` (so all the players were skipped), used the box values before creating them, and `json` can't save NumPy numbers so they needed `float()`
+  - Scrums and groups of players are the slowest frames to label
+- **Decisions:**
+  - Label 300 to 500 frames, not all of them: every second frame, skipping the useless ones and looking for frames where the ball is visible
+  - Labelling rules: one box per player I can identify (even if the boxes overlap), never one box around a group, the referee and touch judges as `referee`, and no spectators, substitutes or coaches
+  - Split by time inside `rugby3`: first half for training, a part of the second half for validation, and test with `rugby2.mp4` because it's a different match
+  - Back up the labels after every labelling session
+  - For later (after the MVP): a loop so the model gets better with use. The app saves the frames it finds difficult, I correct them in Label Studio, and a new model is only released if it's better on the same test set
+- **Next:**
+  - Import `rugby3_tasks.json` in the `rugby3` project and label the first half of the match
+  - Find match recorded with a fixed camera at halfway
+- **Commits:** b2a3128, 39be6d1, 7cad434 (experiment/rfdetr)
