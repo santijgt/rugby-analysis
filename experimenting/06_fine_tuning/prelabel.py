@@ -1,23 +1,34 @@
 import cv2
 import json
 from pathlib import Path
-from rfdetr import RFDETRNano
+from rfdetr import RFDETRNano, RFDETRLarge
 
 FRAMES_FOLDER = Path("data/frames/rugby3")
 OUTPUT_DIR = Path("data/labels")
-OUTPUT_FILE = Path(OUTPUT_DIR / "rugby3_tasks.json")
+OUTPUT_FILE = Path(OUTPUT_DIR / "rugby3_tasks_large.json")
+DONE_FILE = OUTPUT_DIR / "rugby3_2026-12-18_json.json"
 PERSON_THRESHOLD = 0.5
 BALL_THRESHOLD = 0.3
 PERSON_ID = 1
 BALL_ID = 37
-MODEL_CLASS = RFDETRNano
+MODEL_CLASS = RFDETRLarge
 model = MODEL_CLASS()
 predictor = model.inference()
 tasks = []
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+done = set()
+with open(DONE_FILE) as f:
+    for task in json.load(f):
+        done.add(task["data"]["image"].split("/")[-1])
+
 for image_path in sorted(FRAMES_FOLDER.glob("*.jpg")):
+    if image_path.name in done:
+        continue
+    number = int(image_path.stem.split("_")[1])
+    if (number // 150) % 2 == 0:
+        continue
     frame = cv2.imread(str(image_path))
     img_h, img_w = frame.shape[:2]
 
@@ -54,7 +65,7 @@ for image_path in sorted(FRAMES_FOLDER.glob("*.jpg")):
 
     tasks.append({
         "data": {"image": f"/data/local-files/?d=rugby3/{image_path.name}"},
-        "predictions": [{"model_version": "rfdetr-nano-coco", "result": results}],
+        "predictions": [{"model_version": "rfdetr-large-coco", "result": results}],
     })
 
 with open(OUTPUT_FILE, "w") as f:
