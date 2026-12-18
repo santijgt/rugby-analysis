@@ -495,3 +495,40 @@
   - Import `rugby3_tasks.json` in the `rugby3` project and label the first half of the match
   - Find match recorded with a fixed camera at halfway
 - **Commits:** b2a3128, 39be6d1, 7cad434 (experiment/rfdetr)
+
+### 2026-12-18 — Phase 1: labelling with Large, dataset and first fine-tuned model (v1)
+- **Time:** 3h35 (10:46–13:50 + 14:43–15:17; the training on Colab ran on its own in between)
+- **Did:**
+  - Labelled 32 frames with the suggestions from Nano, and then changed `prelabel.py` to use `RFDETRLarge`. It skips the frames I had already labelled (it reads the names from my export) and only makes tasks for every other frame. Deleted the old empty tasks and imported the new ones
+  - Kept labelling with the Large suggestions, one frame every 20 seconds of the match, until I had 120 frames that cover the whole first half (minute 0 to 40). Exported a backup after labelling
+  - Wrote `experimenting/06_fine_tuning/make_dataset.py`, step by step: it reads the Label Studio export, changes every box from percentages to pixels in the COCO format (`[x, y, width, height]`), sorts the frames by time and puts the last 20% in `valid` and the rest in `train`, with a copy of each image and an `_annotations.coco.json`
+  - Uploaded the dataset to my Google Drive (private) and trained the first model (v1) with `RFDETRLarge` on a free Colab GPU (Tesla T4): 50 epochs maximum, batch 4 with gradient accumulation 4, and early stopping. Downloaded the best weights to `data/models/rugby_large_v1.pth`
+  - Started training the same dataset with Nano (v1-Nano), which will be the model for the app
+  - Wrote `experimenting/06_fine_tuning/test_v1.py` to test the new model on `rugby2.mp4`: it loads the weights with `from_checkpoint`, takes the class numbers from `model.class_names`, and only analyses 1 frame of every 6 because Large is slow on my CPU
+- **Results:**
+
+  | | Frames | Time per frame |
+  |---|---|---|
+  | Labelling with Nano suggestions | 32 | ~1 min 26 s |
+  | Labelling with Large suggestions | 88 | ~45 s |
+
+  - Dataset `rugby3_v1`: train 96 images / 1981 boxes (34 balls), valid 24 images / 524 boxes (6 balls)
+  - Training: about 40 minutes. The mAP went up fast in the first 16 epochs (0.01 → 0.46) and then almost stopped improving. The best was at epoch 28 and it stopped at epoch 38
+  - Final scores on `valid`: mAP@50 0.73, mAP@50:95 0.47, precision 0.72, recall 0.78. These are almost only about players, because `valid` only has 6 balls
+  - Test on `rugby2.mp4` (another match): ~700 ms per frame, players detected better than before (for example after the scrum), but the referee is confused with a player and the ball is never found (0%)
+- **Problems:**
+  - I was confused with `make_dataset.py`, so I wrote it in small steps and ran it after each one
+  - The lists and counters were outside the function, so it crashed (`UnboundLocalError`) and `valid` would have had the train images too. They have to be created inside the function
+  - Colab couldn't find the zip at first, the training needed `rfdetr[train,loggers]`, and `unzip` stopped asking if it should replace the files (`-o` fixes it)
+  - In `test_v1.py` I left the old `while` loop inside the new one, so it read every frame, and wrote `%` instead of `&` when combining the conditions
+  - The model doesn't work well on another match: the referee in `rugby3` wears pink and in `rugby2` orange, so it learnt the colour and not the role. The ball is very small in `rugby2` (4K made smaller) and there were only 34 balls in training
+- **Decisions:**
+  - Label one frame every 20 seconds to have more variety, and stop at halftime
+  - Use Large only to make suggestions for labelling (offline), and Nano for the app
+  - Take the class numbers from the model instead of writing them by hand
+  - More different matches are more important now than more frames from the same match
+- **Next:**
+  - Test v1 on the second half of `rugby3` (frames it never saw from the same match) to know if it learnt the ball at all
+  - Ask my professor for more matches (other referees, balls and cameras)
+  - Try ideas for the small ball later: a bigger input resolution or cutting the image in pieces (tiling)
+- **Commits:** 57c4d26, 2940e96, ed858d5 (experiment/rfdetr)
