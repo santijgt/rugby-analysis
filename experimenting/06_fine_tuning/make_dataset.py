@@ -5,7 +5,7 @@ from pathlib import Path
 FRAMES_FOLDER = Path("data/frames/rugby3")
 OUTPUT_DIR = Path("data/datasets/rugby3_v1")
 EXPORT_DIR = Path("data/labels")
-EXPORT_FILE = EXPORT_DIR / "rugby3_2026-12-18_json.json"
+EXPORT_FILE = EXPORT_DIR / "rugby3_2026-12-18b_json.json"
 CATEGORIES = {"player": 1, "ball": 2, "referee": 3}
 VALID_FRACTION = 0.2
 
